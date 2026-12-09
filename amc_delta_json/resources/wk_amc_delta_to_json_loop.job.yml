@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    wk_amc_delta_to_json_loop:
+      name: wk_amc_delta_to_json_loop
+      tasks:
+        - task_key: Delta_to_JSON
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/NB_Delta_to_Json_Loop.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      schedule:
+        pause_status: UNPAUSED
+        quartz_cron_expression: 15 50 9 * * ?
+        timezone_id: Europe/Madrid
+      timeout_seconds: 0
+      webhook_notifications: {}
