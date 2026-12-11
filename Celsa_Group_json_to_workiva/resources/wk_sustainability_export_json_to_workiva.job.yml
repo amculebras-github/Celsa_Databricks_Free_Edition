@@ -1,0 +1,52 @@
+resources:
+  jobs:
+    wk_sustainability_export_json_to_workiva:
+      name: wk_sustainability_export_json_to_workiva
+      parameters:
+        - name: catalog_curated
+          default: 03curated_dev
+        - name: id_filter
+          default: ""
+      tasks:
+        - task_key: task_init
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/nb_init_workiva_post.ipynb
+            source: WORKSPACE
+            base_parameters:
+              catalog_curated: "{{job.parameters.catalog_curated}}"
+              id_filter: "{{job.parameters.id_filter}}"
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: task_export_loop
+          depends_on:
+            - task_key: task_init
+          disabled: false
+          email_notifications: {}
+          for_each_task:
+            concurrency: 2
+            inputs: "{{tasks.task_init.values.ids_list}}"
+            task:
+              disabled: false
+              email_notifications: {}
+              notebook_task:
+                notebook_path: ../src/nb_export_json_to_workiva.ipynb
+                source: WORKSPACE
+                base_parameters:
+                  catalog_curated: "{{job.parameters.catalog_curated}}"
+                  id: "{{input}}"
+              run_if: ALL_SUCCESS
+              task_key: task_export_loop_iteration
+              timeout_seconds: 0
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}

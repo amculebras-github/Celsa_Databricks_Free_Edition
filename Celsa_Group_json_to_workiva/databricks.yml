@@ -1,0 +1,22 @@
+bundle:
+  name: celsa_group_json_to_workiva
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog_curated:
+    description: "Catálogo curated según el entorno de despliegue"
+    default: "03curated_dev"
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog_curated: "03curated_dev"
+
+  pro:
+    mode: production
+    variables:
+      catalog_curated: "03curated_pro"
